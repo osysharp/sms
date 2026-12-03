@@ -87,6 +87,7 @@ public workflow OutgoingSmsDelivery {
 ///
 /// `idempotencyKey`: the same key twice is ONE message — a handler that runs twice does not text twice. Derive it from
 /// what the message is about ("code-<account>-<request>"), never from the time.
+[Effects(Effect.Sends)]
 public OutgoingSms SendSms(SmsMessage message, string? idempotencyKey = null) {
   if (idempotencyKey != null) {
     var already = OutgoingSms.FirstOrDefault(m => m.IdempotencyKey == idempotencyKey);
