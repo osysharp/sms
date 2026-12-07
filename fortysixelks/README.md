@@ -8,7 +8,7 @@ per-message pricing a small app can read.
 
 ```osy
 // app.osy
-use Osysharp.Sms@0;
+use Osysharp.Sms@1;
 use Osysharp.Sms.FortySixElks@0 { egress "api.46elks.com"; }
 ```
 

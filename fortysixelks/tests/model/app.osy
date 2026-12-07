@@ -28,7 +28,7 @@ app.Sms = new SmsSetup {
 };
 
 OutgoingSms Text(string to, string text) {
-  return SendSms(new SmsMessage { To = to, Text = text });
+  return OutgoingSms.Send(new SmsMessage { To = to, Text = text });
 }
 
 /// What reached the wire — one row per HTTP post the stub answered.
