@@ -1,14 +1,6 @@
 namespace Osysharp.Sms;
 
 using Osysharp.Identity;
-using Osysharp.Workflow;
-
-// ⚠ Appended, never inserted: an enum is stored by position.
-public enum SmsStatus {
-  [Label("Waiting")] Queued,
-  [Label("Sent")] Sent,
-  [Label("Not sent — no text-message sender")] Held,
-}
 
 /// A text message the app sent — written in the caller's commit, delivered after it (`OutgoingSmsDelivery`). It is the
 /// delivery record too: when it went, through what, and the carrier's id for it.
@@ -42,6 +34,36 @@ public entity OutgoingSms {
     // (a_recipient_cannot_read_their_code_out_of_the_outbox).
     allow read when IsAuthenticator;
     allow create when IsAuthenticator;
+  }
+
+  /// Put a text message in the outbox. It goes once the caller's commit does — never before, so a message about something
+  /// that was rolled back is never sent. Answers the outbox row.
+  ///
+  /// `idempotencyKey`: the same key twice is ONE message — a handler that runs twice does not text twice. Derive it from
+  /// what the message is about ("code-<account>-<request>"), never from the time.
+  [Effects(Effect.Sends)]
+  public static OutgoingSms Send(SmsMessage message, string? idempotencyKey = null) {
+    if (idempotencyKey != null) {
+      var already = OutgoingSms.FirstOrDefault(m => m.IdempotencyKey == idempotencyKey);
+      if (already != null) { return already; }
+    }
+    var to = PhoneNumber.Normalised(message.To);
+    if (to == "") {
+      throw new ValidationException($"'{message.To}' is not a phone number a text can go to — write it with a `+` and its country code (`+46701234567`, not `0701234567`).");
+    }
+    if (message.Text.Trim() == "") { throw new ValidationException("This text message has no text: set `Text`."); }
+    var from = message.From != "" ? message.From : App.Setting<SmsSetup>().From;
+    return new OutgoingSms { To = to, From = from == "" ? null : from, Text = message.Text, IdempotencyKey = idempotencyKey };
+  }
+
+  /// Forget what the outbox holds of texts to `number` — a person exercising their right to erasure: every text to it is
+  /// deleted. Runs as whatever erases (a workflow, as the system); the app decides who may ask.
+  public static int EraseTo(string number) {
+    var n = PhoneNumber.Normalised(number);
+    if (n == "") { return 0; }
+    var reached = 0;
+    foreach (var m in OutgoingSms.Where(m => m.To == n).ToList()) { m.Delete(); reached = reached + 1; }
+    return reached;
   }
 }
 
@@ -81,34 +103,3 @@ public workflow OutgoingSmsDelivery {
   terminal success Sent { }
   terminal cancel Held { }
 }
-
-/// Put a text message in the outbox. It goes once the caller's commit does — never before, so a message about something
-/// that was rolled back is never sent. Answers the outbox row.
-///
-/// `idempotencyKey`: the same key twice is ONE message — a handler that runs twice does not text twice. Derive it from
-/// what the message is about ("code-<account>-<request>"), never from the time.
-[Effects(Effect.Sends)]
-public OutgoingSms SendSms(SmsMessage message, string? idempotencyKey = null) {
-  if (idempotencyKey != null) {
-    var already = OutgoingSms.FirstOrDefault(m => m.IdempotencyKey == idempotencyKey);
-    if (already != null) { return already; }
-  }
-  var to = NormalisedPhone(message.To);
-  if (to == "") {
-    throw new ValidationException($"'{message.To}' is not a phone number a text can go to — write it with a `+` and its country code (`+46701234567`, not `0701234567`).");
-  }
-  if (message.Text.Trim() == "") { throw new ValidationException("This text message has no text: set `Text`."); }
-  var from = message.From != "" ? message.From : App.Setting<SmsSetup>().From;
-  return new OutgoingSms { To = to, From = from == "" ? null : from, Text = message.Text, IdempotencyKey = idempotencyKey };
-}
-
-/// Forget what the outbox holds of texts to `number` — a person exercising their right to erasure: every text to it is
-/// deleted. Runs as whatever erases (a workflow, as the system); the app decides who may ask.
-public int EraseSmsTo(string number) {
-  var n = NormalisedPhone(number);
-  if (n == "") { return 0; }
-  var reached = 0;
-  foreach (var m in OutgoingSms.Where(m => m.To == n).ToList()) { m.Delete(); reached = reached + 1; }
-  return reached;
-}
-

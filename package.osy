@@ -1,6 +1,6 @@
 // Osysharp.Sms — the contract between an app that sends text messages and whatever carries them, and the outbox in between.
 //
-// An app (or a kit — Osysharp.UserAccounts' one-time codes) calls `SendSms` and moves on: the message is a row in the outbox,
+// An app (or a kit — Osysharp.UserAccounts' one-time codes) calls `OutgoingSms.Send` and moves on: the message is a row in the outbox,
 // written in the same commit as whatever it is about, and delivered after that commit through the app's sender. A sender
 // that is down retries; an app with no sender at all still works — its messages are HELD in the outbox, with the reason,
 // instead of lost.
@@ -14,10 +14,11 @@
 //   port-out moves the number to somebody else (NIST 800-63B lists it as "restricted"). The UserAccounts kit uses it to prove a
 //   number, to sign in with a code, and as an OPTIONAL second step — never as the factor an app demands of its admins.
 package Osysharp.Sms {
-  version     "0.6.0";
+  version     "1.0.0";
   minPlatform "0.28.0";
   summary     "text messages an app sends — one message shape, a pluggable sender, an outbox that delivers after the commit and holds messages when there is no sender.";
   model "model/*.osy";
+  layout "Osysharp.Sms" members;
   // The personal data its own fields hold (`[Classification(Personal.X)]`): an app maps a level onto its own
   // classification, or leaves it to each row's own security.
   personal Contact;

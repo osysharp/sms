@@ -1,0 +1,99 @@
+# restructure.plan — Osysharp.Sms
+# Written by `osy restructure --plan`. It changes no source: review it in a diff, then choose
+#   a home: add `pin <Name> -> <Type>` under "pins";
+#   a name: edit the third column of its line in the rename list;
+#   a class or an actor stays a type where it is: add `keep <Name>` under "pins";
+#   a narrower member: add `private <Name>` or `internal <Name>` under "pins" (the tool never narrows by itself).
+# Run `osy restructure --plan` again: it keeps your lines and checks each one.
+# `osy restructure --apply` moves exactly the rows below, and refuses a plan the code no longer gives.
+#
+# folder: the whole package
+# 11 declarations: 5 given a home (0 as instance members, 1 beside their type), 0 tied, 0 with no home, 6 stay.
+# names: 4 renamed, 0 need a name, 0 keep theirs.
+
+## dependents — 26 projects use the package: read for what they name, rewritten by --apply, checked and tested with it
+../../Docs/OsySharp/design/admin-ui/sketches  app
+../../admin                                   app
+../class-bookings/tests                       app
+../conversations-sms                          package
+../conversations-sms/tests                    app
+../guardianship/tests                         app
+../incident-reports-guardianship/tests        app
+../incident-reports/tests                     app
+../offer-sales-memberships/tests              app
+../offer-sales-prepaid-credits/tests          app
+../offer-sales/tests                          app
+../privacy-class-bookings/tests               app
+../privacy-guardianship/tests                 app
+../privacy-incident-reports/tests             app
+../privacy-memberships/tests                  app
+../privacy-offer-sales/tests                  app
+../privacy-prepaid-credits/tests              app
+../privacy-qualifications/tests               app
+../privacy-shift-scheduling/tests             app
+../privacy-sms                                package
+../privacy-sms/tests                          app
+../privacy-user-accounts/tests                app
+../sms-forty-six-elks                         package
+../sms-forty-six-elks/tests                   app
+../user-accounts                              package
+../user-accounts/tests                        app
+
+## docs — 3 pages read, 11 osy samples: rewritten by --apply through the same map; a part of a sample that does not parse is left as it is
+../../Docs/reference/security/guardianship-kit.md
+../../Docs/reference/ui/sms-kit.md
+README.md
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/guardianship-kit.md:41
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/guardianship-kit.md:50
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/sms-kit.md:35
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/sms-kit.md:37
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/sms-kit.md:42
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/sms-kit.md:99
+# left untouched, does not parse as Osy#: README.md:15
+
+## homes — name, kind, home, as; why; how many references name it
+EraseSmsTo              function  -> OutgoingSms         static              # names it most · 3 references in 3 files
+IsPhoneNumber           function  -> PhoneNumber         static              # pinned · 1 reference in 1 file
+NormalisedPhone         function  -> PhoneNumber         static              # pinned · 15 references in 6 files
+SendSms                 function  -> OutgoingSms         static              # returns its type · 15 references in 10 files
+
+## beside — a workflow stays its own type, in its tracked entity's file
+OutgoingSmsDelivery     workflow  -> OutgoingSms         # it tracks OutgoingSms; a workflow stays its own type
+
+## files — each goes to a file of its own, named after it, beside the one it leaves (the layout: a file is about one thing)
+SmsMessage              class     -> model/SmsMessage.osy    # from model/Contract.osy
+ISmsSender              interface -> model/ISmsSender.osy    # from model/Contract.osy
+SmsSetup                class     -> model/SmsSetup.osy      # from model/Contract.osy
+SmsStatus               enum      -> model/SmsStatus.osy     # from model/Outbox.osy
+OutgoingSms             entity    -> model/OutgoingSms.osy   # from model/Outbox.osy
+OutgoingSmsDelivery     workflow  -> model/OutgoingSms.osy   # from model/Outbox.osy
+
+## stays
+ISmsSender              interface # an interface stays its own type
+OutgoingSms             entity    # a type of its own
+PhoneNumber             class     # a class with behaviour stays its own type
+SmsMessage              class     # kept a type of its own: your `keep` line
+SmsSetup                class     # its full name is a stored key — `Osysharp.Sms.SmsSetup.<Field>` keys the organization's policy rules and their exceptions — and no migration line renames one
+SmsStatus               enum      # an enum keeps its name and place (it may type a stored field)
+
+## ties — nothing is guessed: each stays where it is until you pin it
+
+## no home — nothing ties it to one of the folder's types; it stays
+
+## could be instance — its first parameter is its home, but it is published by name, a saga undo calls it, it has overloads, a caller passes null or it is [JudgedFor] a parameter, so it stays static
+
+## could be private — every reference is inside its home; the tool never narrows, a reviewer may (`private <Name>` under "pins")
+IsPhoneNumber
+
+## internal components — public, and drawn only by the package's own components: --apply writes `internal component` (a public component is the package's surface; draw it from an app, or name it in the package's docs, to keep it public)
+
+## pins
+pin IsPhoneNumber -> PhoneNumber
+pin NormalisedPhone -> PhoneNumber
+keep SmsMessage
+
+## rename list — old name, the tool's proposal, the name it gets. Edit the third column to choose another.
+EraseSmsTo              OutgoingSms.EraseSmsTo       OutgoingSms.EraseTo          # yours
+IsPhoneNumber           PhoneNumber.IsPhoneNumber    PhoneNumber.IsValid          # needs a name: one word (candidate `Is`); yours
+NormalisedPhone         PhoneNumber.NormalisedPhone  PhoneNumber.Normalised       # yours
+SendSms                 OutgoingSms.SendSms          OutgoingSms.Send             # yours

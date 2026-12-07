@@ -1,0 +1,14 @@
+namespace Osysharp.Sms;
+
+/// One text message.
+public class SmsMessage {
+  /// Who it comes from: an E.164 number the app owns, or an alphanumeric sender name ("Acme"). Empty: the app's
+  /// `app.Sms.From`.
+  ///
+  /// ⚠ A NAME CANNOT BE REPLIED TO. Right for a one-time code or a notice; use a number for anything conversational.
+  public string From = "";
+  /// The recipient in E.164 — `+46701234567`. A local form (`0701234567`) is refused where it is written, because a
+  /// carrier's refusal of it arrives later and names a parameter rather than the missing country code.
+  public string To = "";
+  public string Text = "";
+}

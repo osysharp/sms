@@ -50,11 +50,11 @@ public class RecordingSmsSender : ISmsSender {
 
 /// An agent texting a customer.
 OutgoingSms Text(string to, string text, string? key = null) {
-  return SendSms(new SmsMessage { To = to, Text = text }, key);
+  return OutgoingSms.Send(new SmsMessage { To = to, Text = text }, key);
 }
 
 OutgoingSms TextFrom(string to, string from, string text) {
-  return SendSms(new SmsMessage { To = to, From = from, Text = text });
+  return OutgoingSms.Send(new SmsMessage { To = to, From = from, Text = text });
 }
 
-string Normal(string number) { return NormalisedPhone(number); }
+string Normal(string number) { return PhoneNumber.Normalised(number); }

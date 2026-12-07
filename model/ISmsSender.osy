@@ -1,0 +1,18 @@
+namespace Osysharp.Sms;
+
+/// Something that carries text messages. Implement it for a provider and name an instance in `app.Sms`:
+/// `app.Sms = new SmsSetup { Sender = new ElksSmsSender { Username = …, Password = … }, From = "Acme" };`
+public interface ISmsSender {
+  /// Short and stable — "46elks", "twilio". Recorded on each message it sent.
+  string Key { get; }
+  /// Whether it can send right now — its credentials are set. A sender that is not ready leaves messages HELD.
+  bool IsReady();
+  /// Send one message. Answer the carrier's own id for it (what its support asks for). `idempotencyKey` is stable per
+  /// message: a retried delivery must send once where the carrier supports it. Throw `ExternalServiceException` on
+  /// failure — the outbox retries.
+  [Effects(Effect.Sends)]
+  string SendSms(SmsMessage message, string idempotencyKey);
+  /// Why it is not ready, in a sentence the person reading the outbox can act on — written on each message it leaves HELD.
+  /// A default: a sender that knows WHICH setting is missing should say so.
+  string NotReadyReason() => $"The text-message sender '{Key}' is not ready — its credentials are not set.";
+}

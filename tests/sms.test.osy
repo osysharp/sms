@@ -121,7 +121,7 @@ void erasing_a_number_forgets_every_text_sent_to_it() {
     Text("+46 70-123 45 67", "Your bill.");
     Text("+46709999999", "Somebody else.");
     UnitOfWork.Commit();
-    Assert.Equal(2, EraseSmsTo("+46 70 123 45 67"));
+    Assert.Equal(2, OutgoingSms.EraseTo("+46 70 123 45 67"));
     UnitOfWork.Commit();
   }
   runas (Ada) {

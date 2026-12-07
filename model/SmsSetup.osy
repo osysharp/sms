@@ -1,0 +1,11 @@
+namespace Osysharp.Sms;
+
+/// How the app's text messages go out — `app.Sms = new SmsSetup { … }`.
+[AppSetting("Sms")]
+public class SmsSetup {
+  /// What carries them. None: every message is HELD in the outbox — the app works, and nothing is sent.
+  public ISmsSender? Sender = null;
+  /// The default sender for a message that names none — a number the app owns, or a name of up to eleven letters and
+  /// digits ("Acme").
+  public string From = "";
+}

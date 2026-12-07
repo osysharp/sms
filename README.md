@@ -6,7 +6,7 @@ retried when the carrier is down, and **held** (kept, with the reason) when the 
 from its first minute, and nothing it meant to send is lost.
 
 ```osy
-SendSms(new SmsMessage { To = booking.Customer.Mobile, Text = $"See you at {booking.StartsAt:HH:mm}." }, $"reminder-{booking.Id}");
+OutgoingSms.Send(new SmsMessage { To = booking.Customer.Mobile, Text = $"See you at {booking.StartsAt:HH:mm}." }, $"reminder-{booking.Id}");
 ```
 
 ## Use it
@@ -14,7 +14,7 @@ SendSms(new SmsMessage { To = booking.Customer.Mobile, Text = $"See you at {book
 ```osy
 // app.osy
 use Osysharp.Identity@0;
-use Osysharp.Sms@0;
+use Osysharp.Sms@1;
 use Osysharp.Sms.FortySixElks@0 { egress "api.46elks.com"; }   // the carrier — or your own ISmsSender
 use Osysharp.Workflow;
 ```
@@ -35,9 +35,9 @@ app.Sms = new SmsSetup {
 
 ## What it does
 
-- **`SendSms(message, idempotencyKey?)`** writes a row to the outbox (`OutgoingSms`) and answers it. The same key twice
+- **`OutgoingSms.Send(message, idempotencyKey?)`** writes a row to the outbox (`OutgoingSms`) and answers it. The same key twice
   is one message, so a handler that runs twice texts once.
-- **A number is written E.164 or not at all.** `NormalisedPhone("+46 70-123 45 67")` is `+46701234567`; a local form
+- **A number is written E.164 or not at all.** `PhoneNumber.Normalised("+46 70-123 45 67")` is `+46701234567`; a local form
   (`0701234567`) is refused where the message is written, naming the missing country code — a carrier's refusal of it
   would arrive later and name a parameter.
 - **The outbox is the delivery record**: `Queued`, then `Sent` (when, through which sender, the carrier's id) or `Held`
@@ -47,7 +47,7 @@ app.Sms = new SmsSetup {
 
 ## Senders
 
-A sender is anything implementing `ISmsSender` — `Key`, `IsReady()`, `SendSms(message, idempotencyKey)`, and optionally
+A sender is anything implementing `ISmsSender` — `Key`, `IsReady()`, `ISmsSender.SendSms(message, idempotencyKey)`, and optionally
 `NotReadyReason()` — so the app changes carrier by changing one setting.
 
 - **[Osysharp.Sms.FortySixElks](https://osyrin.com/templates/kits/sms-forty-six-elks/)** — 46elks: Nordic alphanumeric senders, EU-only handling, a dry run.

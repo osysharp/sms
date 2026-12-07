@@ -1,0 +1,24 @@
+namespace Osysharp.Sms;
+
+/// Phone numbers in E.164 — the one spelling every text message and every comparison of numbers uses.
+public static class PhoneNumber {
+  /// Is `number` an E.164 phone number — a `+`, a country code, and 7 to 15 digits in all?
+  public static bool IsValid(string number) {
+    if (!number.StartsWith("+")) { return false; }
+    var digits = number.Substring(1);
+    if (digits.Length < 7 || digits.Length > 15) { return false; }
+    for (var i = 0; i < digits.Length; i++) {
+      var c = digits.Substring(i, 1);
+      if ("0123456789".IndexOf(c) < 0) { return false; }
+    }
+    return !digits.StartsWith("0");
+  }
+
+  /// A phone number as typed — spaces, dashes, dots and brackets dropped, a leading `00` read as `+` — or "" when what is
+  /// left is not E.164. The one spelling every comparison uses, so `+46 70-123 45 67` and `+46701234567` are one number.
+  public static string Normalised(string number) {
+    var kept = number.Trim().Replace(" ", "").Replace("-", "").Replace(".", "").Replace("(", "").Replace(")", "");
+    if (kept.StartsWith("00")) { kept = "+" + kept.Substring(2); }
+    return IsValid(kept) ? kept : "";
+  }
+}

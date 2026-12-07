@@ -1,0 +1,8 @@
+namespace Osysharp.Sms;
+
+// ⚠ Appended, never inserted: an enum is stored by position.
+public enum SmsStatus {
+  [Label("Waiting")] Queued,
+  [Label("Sent")] Sent,
+  [Label("Not sent — no text-message sender")] Held,
+}
