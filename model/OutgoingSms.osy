@@ -32,8 +32,8 @@ public entity OutgoingSms {
     // who could read the message addressed to their number could take the code without the phone, which is the one thing
     // texting it exists to prove. Guarded by tests/sms.test.osy
     // (a_recipient_cannot_read_their_code_out_of_the_outbox).
-    allow read when IsAuthenticator;
-    allow create when IsAuthenticator;
+    allow read when RoleGrant.IsAuthenticator;
+    allow create when RoleGrant.IsAuthenticator;
   }
 
   /// Put a text message in the outbox. It goes once the caller's commit does — never before, so a message about something

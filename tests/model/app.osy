@@ -10,10 +10,10 @@ policy IsAgent => RoleGrant.Any(g => g.Member == user && g.Role == AppRole.Agent
 /// Somebody who signs in — the contract's base is enough for a text-message test.
 entity Person : Principal {
   security {
-    allow read when IsAuthenticated || IsAuthenticator;
-    allow create when IsAuthenticator;
-    allow update when IsAuthenticated || IsAuthenticator where Id == user.Id;
-    allow update when IsAuthenticator;
+    allow read when IsAuthenticated || RoleGrant.IsAuthenticator;
+    allow create when RoleGrant.IsAuthenticator;
+    allow update when IsAuthenticated || RoleGrant.IsAuthenticator where Id == user.Id;
+    allow update when RoleGrant.IsAuthenticator;
   }
 }
 
@@ -33,7 +33,7 @@ entity Carried {
 entity SenderState {
   bool Unconfigured = false;
   bool Down = false;
-  security { allow read, create when IsAuthenticated || IsAuthenticator; }
+  security { allow read, create when IsAuthenticated || RoleGrant.IsAuthenticator; }
 }
 
 /// A sender that records instead of sending — it does not declare `NotReadyReason`, so a held message carries the

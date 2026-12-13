@@ -14,8 +14,8 @@
 //   port-out moves the number to somebody else (NIST 800-63B lists it as "restricted"). The UserAccounts kit uses it to prove a
 //   number, to sign in with a code, and as an OPTIONAL second step — never as the factor an app demands of its admins.
 package Osysharp.Sms {
-  version     "1.0.0";
-  minPlatform "0.28.0";
+  version     "1.1.0";
+  minPlatform "0.29.4";
   summary     "text messages an app sends — one message shape, a pluggable sender, an outbox that delivers after the commit and holds messages when there is no sender.";
   model "model/*.osy";
   layout "Osysharp.Sms" members;
@@ -23,7 +23,7 @@ package Osysharp.Sms {
   // classification, or leaves it to each row's own security.
   personal Contact;
   personal Content;
-  use Osysharp.Identity@0;
+  use Osysharp.Identity@1;
   use Osysharp.Workflow;
   tests "tests";
 }
